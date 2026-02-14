@@ -338,6 +338,7 @@ html[data-theme="light"] .stageBar{
 }
 .btn:active{ transform: translateY(0); }
 .btn:focus{ outline:none; box-shadow: var(--focus); }
+.btn:focus-visible{ outline:none; box-shadow: var(--focus); }
 
 .btnPrimary{
   border-color: rgba(121,226,255,.45);
@@ -656,6 +657,17 @@ input[type="number"]:focus{ box-shadow: var(--focus); }
 .toast .tClose:hover{
   transform: translateY(-1px);
   background: rgba(255,255,255,.10);
+}
+
+/* FAQ accordion */
+.faqA{
+  display: none;
+  padding: 0 14px 14px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.faqItem.open .faqA{
+  display: block;
 }
 
 /* Mobile */

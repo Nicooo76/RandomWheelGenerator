@@ -11,9 +11,10 @@
   function closeAll(except){
     items.forEach(it=>{
       if(it === except) return;
-      const a = it.querySelector(".faqA");
+      it.classList.remove("open");
+      const q = it.querySelector(".faqQ");
       const ic = it.querySelector(".faqIcon");
-      if(a) a.style.display = "none";
+      if(q) q.setAttribute("aria-expanded", "false");
       if(ic) ic.textContent = "+";
     });
   }
@@ -23,15 +24,19 @@
     const a = it.querySelector(".faqA");
     const ic = it.querySelector(".faqIcon");
     if(!q || !a || !ic) return;
+    q.setAttribute("aria-expanded", "false");
+    if(a.id) q.setAttribute("aria-controls", a.id);
 
     q.addEventListener("click", ()=>{
-      const open = a.style.display !== "none" && a.style.display !== "";
-      if(open){
-        a.style.display = "none";
+      const isOpen = it.classList.contains("open");
+      if(isOpen){
+        it.classList.remove("open");
+        q.setAttribute("aria-expanded", "false");
         ic.textContent = "+";
       }else{
         closeAll(it);
-        a.style.display = "block";
+        it.classList.add("open");
+        q.setAttribute("aria-expanded", "true");
         ic.textContent = "–";
       }
     });

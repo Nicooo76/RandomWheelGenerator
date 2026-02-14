@@ -83,6 +83,7 @@
   const presetSelect = $("#presetSelect");
   const btnShuffle = $("#btnShuffle");
   const btnColors = $("#btnColors");
+  const importFileInput = $("#importFile");
 
   // Toast
   const toastEl = $("#toast");
@@ -129,6 +130,7 @@
         history: state.history,
         spins: state.spins,
         lastWinner: state.lastWinner,
+        lastResultText: state.lastResultText,
         removeWinnerMode: state.removeWinnerMode,
         noRepeat: state.noRepeat,
         autoEvery: state.autoEvery,
@@ -157,6 +159,7 @@
     history: [],
     lastWinner: null,
     lastIndex: null,
+    lastResultText: null,
     removeWinnerMode: false,
     noRepeat: true,
     autoEvery: 0,
@@ -476,7 +479,7 @@
       const dt = Math.min(32, t-last);
       last = t;
 
-      cctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+      cctx.clearRect(0, 0, confetti.width, confetti.height);
 
       particles.forEach(p=>{
         p.x += p.vx * dt/16;
@@ -497,7 +500,7 @@
       particles = particles.filter(p => p.life > 0 && p.y < H + 60);
 
       if(particles.length) requestAnimationFrame(step);
-      else cctx.clearRect(0,0,window.innerWidth, window.innerHeight);
+      else cctx.clearRect(0, 0, confetti.width, confetti.height);
     };
 
     requestAnimationFrame(step);
@@ -621,13 +624,16 @@
     if(!winners.length){
       winnerText.textContent = "—";
       winnerSub.textContent = "Keine Gewinner (zu wenig Einträge)";
+      state.lastResultText = null;
       showToast("⚠️","Zu wenig Einträge","Für N Gewinner brauchst du genug Optionen.");
       return;
     }
 
     // Banner
+    const resultStr = winners.map(w=>w.label).join(" · ");
+    state.lastResultText = resultStr;
     winnerBadge.textContent = "🏆";
-    winnerText.textContent = winners.map(w=>w.label).join(" · ");
+    winnerText.textContent = resultStr;
     winnerSub.textContent = `N=${winners.length} · ${fmtTime()}`;
 
     // History
@@ -650,6 +656,7 @@
 
     state.lastWinner = win.label;
     state.lastIndex = winIdx;
+    state.lastResultText = win.label;
     state.spins++;
 
     // Banner
@@ -915,13 +922,13 @@
   });
 
   btnCopy.addEventListener("click", async ()=>{
-    if(!state.lastWinner){
+    if(!state.lastResultText){
       showToast("ℹ️","Noch kein Ergebnis","Dreh zuerst das Rad.");
       return;
     }
-    await copyText(state.lastWinner);
+    await copyText(state.lastResultText);
     winnerSub.textContent = "Kopiert ✓";
-    showToast("📋","Kopiert", "Letztes Ergebnis in Zwischenablage.");
+    showToast("📋","Kopiert", "Ergebnis in Zwischenablage.");
   });
 
   btnReset.addEventListener("click", ()=>{
@@ -929,6 +936,7 @@
     state.history = [];
     state.lastWinner = null;
     state.lastIndex = null;
+    state.lastResultText = null;
     state.removeWinnerMode = false;
 
     state.items = parseItems(entriesInput.value);
@@ -979,17 +987,39 @@
     showToast("⬇️","Export", "JSON kopiert ✓");
   });
 
-  btnImport.addEventListener("click", ()=>{
-    const raw = prompt("Config JSON einfügen:");
-    if(!raw) return;
+  function doImportFromText(raw){
+    if(!raw || !raw.trim()) return false;
     try{
       const obj = JSON.parse(raw);
-      const ok = importConfig(obj);
-      showToast(ok ? "⬆️" : "⚠️", ok ? "Import ok" : "Import fehlgeschlagen", ok ? "Konfiguration übernommen." : "Bitte JSON prüfen.");
+      return importConfig(obj);
     }catch(e){
-      showToast("⚠️","Import fehlgeschlagen","Ungültiges JSON.");
+      return false;
+    }
+  }
+
+  btnImport.addEventListener("click", ()=>{
+    if(importFileInput){
+      importFileInput.value = "";
+      importFileInput.click();
+    }else{
+      const raw = prompt("Config JSON einfügen:");
+      const ok = doImportFromText(raw || "");
+      showToast(ok ? "⬆️" : "⚠️", ok ? "Import ok" : "Import fehlgeschlagen", ok ? "Konfiguration übernommen." : "Ungültiges JSON.");
     }
   });
+
+  if(importFileInput){
+    importFileInput.addEventListener("change", ()=>{
+      const file = importFileInput.files?.[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = ()=>{
+        const ok = doImportFromText(reader.result);
+        showToast(ok ? "⬆️" : "⚠️", ok ? "Import ok" : "Import fehlgeschlagen", ok ? "Konfiguration übernommen." : "Bitte JSON-Datei prüfen.");
+      };
+      reader.readAsText(file, "utf-8");
+    });
+  }
 
   btnShare.addEventListener("click", async ()=>{
     const url = shareLink();
@@ -1058,6 +1088,7 @@
         state.history = Array.isArray(saved.history) ? saved.history : [];
         state.spins = Number(saved.spins || 0);
         state.lastWinner = saved.lastWinner || null;
+        state.lastResultText = saved.lastResultText || null;
         state.removeWinnerMode = !!saved.removeWinnerMode;
         state.noRepeat = saved.noRepeat !== false;
         state.autoEvery = clamp(Number(saved.autoEvery || 0), 0, 120);
@@ -1076,8 +1107,8 @@
 
     // Banner init
     winnerBadge.textContent = "🎯";
-    winnerText.textContent  = state.lastWinner || "—";
-    winnerSub.textContent   = state.lastWinner ? `Letztes Ergebnis · ${fmtTime()}` : "—";
+    winnerText.textContent  = state.lastResultText || state.lastWinner || "—";
+    winnerSub.textContent   = (state.lastResultText || state.lastWinner) ? `Letztes Ergebnis · ${fmtTime()}` : "—";
 
     renderHistory();
     updateUI();

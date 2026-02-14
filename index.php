@@ -347,11 +347,11 @@ Salat</textarea>
         <div id="faq" style="display:flex; flex-direction:column; gap:10px;">
 
           <div class="faqItem" style="border:1px solid var(--stroke); border-radius:18px; background:rgba(255,255,255,.04); overflow:hidden;">
-            <button class="faqQ btn" type="button" style="width:100%; justify-content:space-between; border:none; border-radius:0; background:transparent;">
+            <button class="faqQ btn" type="button" style="width:100%; justify-content:space-between; border:none; border-radius:0; background:transparent;" aria-expanded="false">
               <span>Wie funktioniert das Glücksrad?</span>
               <span class="faqIcon" style="font-weight:950;">+</span>
             </button>
-            <div class="faqA" style="display:none; padding:0 14px 14px; color:var(--muted); line-height:1.5;">
+            <div class="faqA">
               Du trägst deine Optionen als Zeilen ein (optional mit Gewichtung über <b>Name | Zahl</b>). Danach klickst du auf <b>Drehen</b> oder <b>GO</b>. Das Ergebnis erscheint sofort im Banner – inklusive Zeitstempel.
             </div>
           </div>
@@ -361,7 +361,7 @@ Salat</textarea>
               <span>Was bedeutet „Fairer Modus"?</span>
               <span class="faqIcon" style="font-weight:950;">+</span>
             </button>
-            <div class="faqA" style="display:none; padding:0 14px 14px; color:var(--muted); line-height:1.5;">
+            <div class="faqA">
               Im <b>fairen Modus</b> haben alle Einträge die gleiche Chance – egal welche Gewichtung du eingibst. Wenn fair aus ist, werden Gewichtungen berücksichtigt.
             </div>
           </div>
@@ -371,7 +371,7 @@ Salat</textarea>
               <span>Wie nutze ich Gewichtungen richtig?</span>
               <span class="faqIcon" style="font-weight:950;">+</span>
             </button>
-            <div class="faqA" style="display:none; padding:0 14px 14px; color:var(--muted); line-height:1.5;">
+            <div class="faqA">
               Schreib z.B. <b>Pizza | 3</b> und <b>Salat | 1</b>. Pizza hat dann (bei ausgeschaltetem Fair-Modus) ungefähr die dreifache Chance im Vergleich zu Salat.
             </div>
           </div>
@@ -381,7 +381,7 @@ Salat</textarea>
               <span>Was ist „No-Repeat"?</span>
               <span class="faqIcon" style="font-weight:950;">+</span>
             </button>
-            <div class="faqA" style="display:none; padding:0 14px 14px; color:var(--muted); line-height:1.5;">
+            <div class="faqA">
               <b>No-Repeat</b> versucht zu verhindern, dass zweimal direkt hintereinander das gleiche Ergebnis erscheint. Bei sehr wenigen Einträgen kann eine Wiederholung trotzdem vorkommen.
             </div>
           </div>
@@ -391,7 +391,7 @@ Salat</textarea>
               <span>Kann ich mehrere Gewinner auf einmal ziehen?</span>
               <span class="faqIcon" style="font-weight:950;">+</span>
             </button>
-            <div class="faqA" style="display:none; padding:0 14px 14px; color:var(--muted); line-height:1.5;">
+            <div class="faqA">
               Ja. Stell <b>N Gewinner</b> ein und klick auf <b>Ziehe N</b>. Dann werden mehrere verschiedene Gewinner gezogen (ohne Duplikate).
             </div>
           </div>
@@ -401,7 +401,7 @@ Salat</textarea>
               <span>Was macht Auto-Spin?</span>
               <span class="faqIcon" style="font-weight:950;">+</span>
             </button>
-            <div class="faqA" style="display:none; padding:0 14px 14px; color:var(--muted); line-height:1.5;">
+            <div class="faqA">
               Auto-Spin dreht automatisch alle X Sekunden. Mit <b>0</b> ist Auto-Spin aus. Ideal für kleine Challenges oder wenn du ohne Nachdenken immer wieder ziehen willst.
             </div>
           </div>
@@ -411,7 +411,7 @@ Salat</textarea>
               <span>Speichert das Tool meine Daten?</span>
               <span class="faqIcon" style="font-weight:950;">+</span>
             </button>
-            <div class="faqA" style="display:none; padding:0 14px 14px; color:var(--muted); line-height:1.5;">
+            <div class="faqA">
               Wenn <b>Verlauf speichern</b> aktiv ist, werden Einträge & Einstellungen <b>nur lokal im Browser</b> gespeichert. Es gibt keine Server-Speicherung und keine Übertragung deiner Inhalte.
             </div>
           </div>
@@ -421,7 +421,7 @@ Salat</textarea>
               <span>Wie funktionieren Share-Link, Export & Import?</span>
               <span class="faqIcon" style="font-weight:950;">+</span>
             </button>
-            <div class="faqA" style="display:none; padding:0 14px 14px; color:var(--muted); line-height:1.5;">
+            <div class="faqA">
               <b>Share</b> kopiert einen Link mit deiner Konfiguration. <b>Export</b> kopiert ein JSON. <b>Import</b> lädt ein JSON wieder rein. So kannst du Sets speichern oder mit Freunden teilen.
             </div>
           </div>
@@ -435,6 +435,9 @@ Salat</textarea>
     </div>
     <p>&nbsp;</p>
   </div>
+
+  <!-- Hidden file input for JSON import -->
+  <input type="file" id="importFile" accept=".json,application/json" hidden aria-hidden="true">
 
   <!-- Toast -->
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
